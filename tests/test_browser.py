@@ -172,6 +172,36 @@ def test_public_viewer_omits_actions_for_withheld_addresses(viewer, demo, tmp_pa
     expect(viewer.locator(".detail a.open-link")).to_be_visible()
 
 
+def test_nightly_permalink_survives_reordering_and_removal(viewer, demo, tmp_path):
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    files = []
+    for name in (publish.SCENE, publish.ROWS):
+        shutil.copyfile(demo.parent / name, cache / name)
+        files.append(storage.checksum(cache / name))
+    storage.write_json(
+        tmp_path / "manifest.json",
+        {"count": 120, "files": ["", "", *files], "sha256": "demo"},
+    )
+    old = tmp_path / "original.html"
+    cards = publish._block(
+        [["Wind", "https://example.org/1"], ["Gone", "https://gone.test/"]]
+    )
+    old.write_bytes(b'<data hidden class="records" value="' + cards + b'"></data>')
+    site.bundle(tmp_path, tmp_path / "pages", original=old)
+    page = (tmp_path / "pages/index.html").as_uri()
+    viewer.goto(page + "#link=0")
+    expect(viewer.locator(".detail h2")).to_have_text("Wind farm plans")
+    viewer.locator(".link-row").first.click()
+    title = viewer.locator(".detail h2").inner_text()
+    assert "link=u" in viewer.url
+    viewer.reload()
+    expect(viewer.locator(".detail h2")).to_have_text(title)
+    viewer.goto(page + "#link=1")
+    expect(viewer.locator("#notice")).to_contain_text("no longer in the map")
+    expect(viewer.locator(".detail")).to_have_count(0)
+
+
 @pytest.mark.parametrize("viewer", ["desktop", "mobile"], indirect=True)
 def test_long_subjects_wrap_and_preview_their_children(viewer, demo):
     p = viewer
@@ -460,7 +490,8 @@ def test_mobile_snapshot_preserves_selection_and_save(viewer, snapshot):
     visit(p, snapshot)
     index = p.evaluate("() => map.all.find(i => safeURL(rows.get(i)[1]))")
     assert index is not None, "No web addresses available in the test snapshot"
-    p.goto(snapshot.resolve().as_uri() + f"#link={index}")
+    link = p.evaluate("i => scene.linkIds ? scene.linkIds[i] : i", index)
+    p.goto(snapshot.resolve().as_uri() + f"#link={link}")
     expect(p.locator(".detail h2")).to_be_visible()
     title = p.locator(".detail h2").inner_text()
     p.locator(".save").tap()

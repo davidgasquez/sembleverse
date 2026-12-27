@@ -1,7 +1,9 @@
 """A Pages build is a separate, filtered copy of a public source."""
 
+import base64
 import gzip
 import re
+from zipfile import ZipFile
 
 import orjson
 import pytest
@@ -85,3 +87,61 @@ def test_prepare_maintains_neighbors_and_local_copy(tmp_path):
     with pytest.raises(ValueError, match="checksums"):
         site.prepare(tmp_path, dest)
     assert dest.read_bytes() == original
+
+
+def test_bundle_preserves_public_numbers_and_only_packages_filtered_files(tmp_path):
+    a = "https://a.example/"
+    b = "https://b.example/"
+    c = "https://c.example/"
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    storage.write(cache / publish.SCENE, gzip.compress(b"{}"))
+
+    def build(name, urls, original=None):
+        rows = [["Title", url, "host", "", "post", 1, 0, []] for url in urls]
+        storage.write(cache / publish.ROWS, publish._block(rows))
+        hashes = [storage.checksum(cache / k) for k in (publish.SCENE, publish.ROWS)]
+        storage.write_json(
+            tmp_path / "manifest.json",
+            {
+                "count": len(urls),
+                "files": ["", "", *hashes],
+                "sha256": storage.key(urls),
+            },
+        )
+        dest = tmp_path / name
+        report = site.bundle(tmp_path, dest, original=original)
+        assert {file.name for file in dest.iterdir()} == {
+            "index.html",
+            "snapshot.json",
+            "sembleverse.zip",
+        }
+        assert report == storage.cached_object(dest / "snapshot.json")
+        assert report["records"] == len(urls)
+        assert report["html_sha256"] == storage.checksum(dest / "index.html")
+        assert report["zip_sha256"] == storage.checksum(dest / "sembleverse.zip")
+        with ZipFile(dest / "sembleverse.zip") as archive:
+            assert sorted(archive.namelist()) == ["LICENSE", "index.html"]
+            html = archive.read("index.html")
+            assert html == (dest / "index.html").read_bytes()
+        cards = re.search(rb'class="records" value="([^"]+)"', html)[1]
+        assert b"omit-this" not in gzip.decompress(publish.unarmor(cards.decode()))
+        encoded = re.search(rb'id="scene"[^>]*>([^<]+)<', html)[1]
+        scene = orjson.loads(gzip.decompress(base64.b64decode(encoded)))
+        return scene.get("linkIds")
+
+    assert build("first", [b, a, b + "?utm_source=feed"]) is None
+    original = tmp_path / "first/index.html"
+    second = build("second", [c, b, b + "?token=omit-this", "file:///test"], original)
+    third = build("third", [b, c, a], original)
+    assert second[0].startswith("u") and second[0] == third[1]
+    assert second[1:3] == [-1, 0]  # Positions 1 and 2 have old IDs 0 and 2.
+    assert second[3].startswith("w")
+    assert third[0] == 0 and third[2] == -1
+    with pytest.raises(ValueError, match="new directory"):
+        site.bundle(tmp_path, tmp_path / "first")
+    broken = tmp_path / "broken.html"
+    broken.write_text("truncated")
+    with pytest.raises(ValueError, match="original public viewer"):
+        site.bundle(tmp_path, tmp_path / "unpublished", original=broken)
+    assert not (tmp_path / "unpublished").exists()

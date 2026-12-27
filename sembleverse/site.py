@@ -6,9 +6,11 @@ import ipaddress
 import re
 import shutil
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import orjson
 
@@ -126,7 +128,37 @@ def public_row(row):
     return result
 
 
-def prepare(source, output):
+def _original_numbers(path):
+    """Recover the numeric permalinks from the first public viewer, without running it."""
+    numbers, seen = {}, Counter()
+    index = 0
+    pattern = rb'<data hidden class="records" value="([^"]+)"></data>'
+    for match in re.finditer(pattern, path.read_bytes()):
+        block = publish.unarmor(match[1].decode("ascii"))
+        for row in orjson.loads(gzip.decompress(block)):
+            url = row[1]
+            if url:
+                # Different tracking links may share one cleaned destination.
+                numbers[url, seen[url]] = index
+                seen[url] += 1
+            index += 1
+    if not numbers:
+        raise ValueError("No link numbers found in the original public viewer")
+    return numbers
+
+
+def _link_id(numbers, url, occurrence, index, snapshot):
+    # Store small differences in the scene. The reader adds back the row index.
+    # Removed numbers are never reassigned. Do not fingerprint withheld URLs.
+    if not url:
+        return "w" + storage.key(snapshot, index)[:20]
+    number = numbers.get((url, occurrence))
+    if number is not None:
+        return number - index
+    return "u" + storage.key(url, occurrence)[:20]
+
+
+def prepare(source, output, *, original=None):
     """Read the frozen geometry and packed cards. Leave the local copy intact."""
     cache = source / "cache"
     manifest = storage.cached_object(source / "manifest.json")
@@ -140,10 +172,11 @@ def prepare(source, output):
     if output.resolve().is_relative_to(cache.resolve()) or output.suffix != ".html":
         raise ValueError("Choose a separate HTML output outside the build cache")
     counts = Counter()
+    numbers = _original_numbers(original) if original else None
+    link_ids, seen = [], Counter()
     output.parent.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=output.parent) as tmp:
         stage = Path(tmp)
-        shutil.copyfile(packed[0], stage / publish.SCENE)
         with packed[1].open("rb") as src, (stage / publish.ROWS).open("wb") as out:
             for block in src:
                 rows = orjson.loads(
@@ -151,6 +184,18 @@ def prepare(source, output):
                 )
                 cleaned = [public_row(row) for row in rows]
                 for before, after in zip(rows, cleaned, strict=True):
+                    if numbers is not None:
+                        url = after[1]
+                        link_ids.append(
+                            _link_id(
+                                numbers,
+                                url,
+                                seen[url],
+                                len(link_ids),
+                                manifest["sha256"],
+                            )
+                        )
+                        seen[url] += 1
                     counts["records"] += 1
                     if not after[1]:
                         counts["withheld"] += 1
@@ -164,19 +209,63 @@ def prepare(source, output):
                         out.write(b"\n")
         if counts["records"] != manifest["count"]:
             raise ValueError("Incomplete record count")
+        if numbers is None:
+            shutil.copyfile(packed[0], stage / publish.SCENE)
+        else:
+            scene = orjson.loads(gzip.decompress(packed[0].read_bytes()))
+            scene["linkIds"] = link_ids
+            storage.write(stage / publish.SCENE, publish._compressed(scene))
         publish.render(stage, output, publish.ROOT / "explore.template.html")
     return dict(counts)
+
+
+def bundle(source, directory, *, original=None):
+    """Stage only public files. The ZIP always contains the same filtered HTML."""
+    if directory.exists() or directory.is_symlink():
+        raise ValueError("Choose a new directory for the public bundle")
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=directory.parent) as tmp:
+        stage = Path(tmp)
+        page = stage / "index.html"
+        counts = prepare(source, page, original=original)
+        archive = stage / "sembleverse.zip"
+        with ZipFile(archive, "x", compression=ZIP_DEFLATED) as z:
+            z.write(page, page.name)
+            z.write(publish.ROOT / "LICENSE", "LICENSE")
+        report = {
+            "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            "records": counts["records"],
+            "withheld": counts.get("withheld", 0),
+            "edited_urls": counts.get("edited_urls", 0),
+            "html_sha256": storage.checksum(page),
+            "zip_sha256": storage.checksum(archive),
+        }
+        storage.write_json(stage / "snapshot.json", report)
+        stage.rename(directory)
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=Path("data"))
     parser.add_argument(
-        "-o", "--output", type=Path, default=Path("data/site/index.html")
+        "--original",
+        type=Path,
+        help="First published index.html whose link numbers must remain valid",
+    )
+    dest = parser.add_mutually_exclusive_group()
+    dest.add_argument("-o", "--output", type=Path, default=Path("data/site/index.html"))
+    dest.add_argument(
+        "--bundle",
+        type=Path,
+        help="Create a new Pages directory with a ZIP and checksums",
     )
     args = parser.parse_args()
     try:
-        counts = prepare(args.source, args.output)
+        if args.bundle:
+            print(args.bundle, bundle(args.source, args.bundle, original=args.original))
+            return
+        counts = prepare(args.source, args.output, original=args.original)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     print(args.output, counts)

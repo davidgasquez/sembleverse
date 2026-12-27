@@ -1,10 +1,12 @@
 # Sembleverse
 
-[**Open the live map**](https://davidgasquez.github.io/sembleverse/) · [Download the offline ZIP](https://github.com/davidgasquez/sembleverse/archive/refs/heads/gh-pages.zip) · [Try DuckDB](https://davidgasquez.github.io/sembleverse/#link=30196)
+[**Open the live map**](https://davidgasquez.github.io/sembleverse/) · [Download the latest ZIP](https://davidgasquez.github.io/sembleverse/sembleverse.zip) · [Try DuckDB](https://davidgasquez.github.io/sembleverse/#link=30196)
 
 Explore public [Semble](https://semble.so) links as an offline, zoomable map. Each dot is a link. Click a subject to open its subtopics, zoom to reveal individual titles, then follow a link's eight closest neighbors.
 
 [![Sembleverse showing a nested atlas of the public Semble link index](docs/atlas.png)](https://davidgasquez.github.io/sembleverse/)
+
+The [nightly build](https://github.com/davidgasquez/sembleverse/actions/workflows/pages.yml) refreshes the map and ZIP together. [Snapshot details](https://davidgasquez.github.io/sembleverse/snapshot.json) include the last successful build time, record counts and SHA-256 checksums.
 
 **To browse offline**, extract the ZIP and open `index.html` in a browser with JavaScript enabled. A local build produces `explore.html`. Each file includes both layouts, the topic tree, searchable text and all recommendations. It needs no server, account, model or internet connection. Visiting a destination opens its website.
 
@@ -68,11 +70,15 @@ The [backup guide](BACKUPS.md) includes export times, coverage checks, single-le
 
 ### GitHub Pages
 
-The [published snapshot](https://github.com/davidgasquez/sembleverse/tree/gh-pages) contains 96,397 records. The public copy removes common access parameters, signed queries and tracking tags. It omits 157 addresses, including local hosts, malformed URLs and opaque email redirects. Their positions and recommendations remain available. Stripping a signed query can make some external destinations unavailable.
+The [Pages workflow](.github/workflows/pages.yml) runs daily at **03:17 Europe/Madrid** on `main`. To refresh it manually, open [Nightly map](https://github.com/davidgasquez/sembleverse/actions/workflows/pages.yml) and choose **Run workflow** on `main`. GitHub can [delay scheduled runs and disable them after 60 days of repository inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 
-To prepare a new public copy from a completed build, run `./run site`. It verifies the cached scene and records and writes `data/site/index.html` locally. Review the result before publishing. The filter is intended for data already made public and cannot make private bookmarks safe to share.
+Each run exports fresh public Semble metadata, verifies a temporary backup and runs both Blink models on the GitHub runner's CPU. It builds Atlas and PaCMAP, then checks the new map in Chromium, Firefox and WebKit. An incomplete export, fewer than 90,000 usable addresses or a failed check stops publication. The last successful site stays available. A separate job deploys through the `github-pages` environment and verifies all three live files against the build.
 
-GitHub Pages serves the root of `gh-pages`. To refresh it, replace only `index.html` on that branch, keeping `.nojekyll` and the license. The [GitHub checks](.github/workflows/test.yml) test the current code using fixtures and exercise the published file in Chromium, Firefox and WebKit. They use no model weights or export credentials.
+Only the filtered HTML, offline ZIP and snapshot details go to Pages. The raw export, backup, model weights and caches stay on the temporary runner. Keep a [local backup](BACKUPS.md) if you need to restore the full input. The public filter removes common access parameters, signed queries and tracking tags. It withholds local hosts, malformed URLs and opaque email redirects. Their positions and recommendations remain available. Some destinations may require a new access link.
+
+The [original quality map](https://github.com/davidgasquez/sembleverse/archive/2acf727296c9dc69d3579cbb29dfc18d3b281f02.zip) remains available on `gh-pages`. The nightly build reads that fixed revision to preserve existing public link numbers. New addresses receive stable IDs. The [push and pull request checks](.github/workflows/test.yml) use the original map as a regression fixture.
+
+To prepare a public copy locally, run `./run site` after building the map. This verifies the cached scene and records and writes `data/site/index.html`. For the complete bundle, run `./run site --bundle data/public` with a new directory. Add `--original path/to/original/index.html` to preserve the first edition's link numbers. Use only material already intended for public access. The filter cannot make private bookmarks safe to share.
 
 ### Higher quality
 
@@ -119,7 +125,7 @@ A build replaces the HTML and analysis files at the selected destinations. Speci
 - Select a dot to read its metadata or open the original page. Follow the topic path above its title to browse any level. **Other sites** picks the closest result from each outside domain in the first 24 neighbors, up to eight links. This option appears when it gives a different, nonempty list.
 - **Show on map** frames all search matches, filtered bookmarks or a link and its current recommendations. The percentage button resets the view to the entire map.
 - Bookmark a result or use **Save** on a link card. In **Saved**, use **Copy links** or **Download .txt** before reloading or closing the tab. Both export the entire filtered list of valid web addresses, including results beyond the first page.
-- Back restores recent list positions, expanded pages and map views. The URL fragment keeps the current topic, selection, layout, query and filter. IDs refer to one snapshot and may change after a refresh.
+- Back restores recent list positions, expanded pages and map views. The URL fragment keeps the current topic, selection, layout, query and filter. Public link IDs follow the destination across nightly updates. Topic IDs, withheld cards and row numbers in independent local builds can change.
 
 | Control | Action |
 | --- | --- |

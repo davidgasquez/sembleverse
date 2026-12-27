@@ -820,7 +820,7 @@ class LinkMap {
   overviewLabels(top, bottom) {
     const nodes = this.levels[0];
     const compact = this.w < 780;
-    if (!this.g || (!compact && !this.layout) || this.visible !== this.unfiltered || this.zoom > 1.32 ||
+    if (!this.g || this.visible !== this.unfiltered || this.zoom > 1.32 ||
         nodes.length > 24 || this.topic >= 0 || this.selected >= 0) return null;
     const entries = nodes.filter(n => n.hits).map(n => ({
       id:n.id, color:n.color, index:n.peak,
@@ -830,8 +830,8 @@ class LinkMap {
     if (!entries.length || entries.some(e => e.toX<32 || e.toX>this.w-32 ||
         e.toY<top-12 || e.toY>bottom+12)) return null;
     if (!this.layout) {
-      // Keep centered labels close to their original clusters. On a
-      // phone, resolve small vertical conflicts before resorting to columns.
+      // Repacking the data can crowd several labels together even on a
+      // desktop. Resolve the whole group before trying two columns.
       const bounds = this.packAtlas(entries.map(e => ({...e})),top,bottom);
       if (bounds) return bounds;
     }
@@ -884,7 +884,7 @@ class LinkMap {
         }
       }
     }
-    if (compact) {
+    if (compact || !this.layout) {
       for (const e of entries) {
         e.paired = this.layout || entries.some(o => o.left !== e.left && Math.abs(e.y - o.y) < 38);
       }

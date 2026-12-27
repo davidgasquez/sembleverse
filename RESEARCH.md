@@ -101,7 +101,7 @@ The **Other sites** control appears on 74,607 quality cards. Of the 11,087 cards
 
 ### Three cards worth trying
 
-These are observations about the quality file, chosen after inspecting the map. Add the fragment to the local viewer URL, or search for the domain. The numeric IDs only apply to this snapshot.
+These are observations about the [original quality map](https://github.com/davidgasquez/sembleverse/archive/2acf727296c9dc69d3579cbb29dfc18d3b281f02.zip), chosen after inspecting it. Add the fragment to that viewer URL, or search for the domain. The nightly CPU build preserves these public link IDs while recommendations and topic assignments can change.
 
 - **DuckDB** (`#link=30196`) has an informative description. DBeaver, SQL Workbench and a DuckLake architecture article are its three nearest links. Upstream also found those three, in a different order. The fast preset kept DBeaver but missed the other two in the first eight.
 - **Observable Plot** (`#link=50174`) illustrates the source filter. Four of the eight closest links are also on Observable. *Other sites* keeps the GitHub project and D3, then reaches tools including Sigma.js.
@@ -241,7 +241,7 @@ Each warm time is the median of five more invocations that verified the cached f
 
 ## Offline viewer
 
-The measurements below use [the offline build](https://github.com/davidgasquez/sembleverse/commit/37748cd44382506f524ce445a8ef8d66e40e7ce6) and local files. The [GitHub Pages copy](https://davidgasquez.github.io/sembleverse/) separately filters addresses for publication. It retains all 96,397 positions and recommendations. Its 19.96 MB HTML file has 96,240 web addresses, with unavailable actions hidden on the remaining cards. Network transfer time is outside the offline benchmark.
+The measurements below use [the offline build](https://github.com/davidgasquez/sembleverse/commit/37748cd44382506f524ce445a8ef8d66e40e7ce6) and local files. The [first public release](https://github.com/davidgasquez/sembleverse/tree/2acf727296c9dc69d3579cbb29dfc18d3b281f02) separately filters addresses for publication. It retains all 96,397 positions and recommendations. Its 19.96 MB HTML file has 96,240 web addresses, with unavailable actions hidden on the remaining cards. The [live map](https://davidgasquez.github.io/sembleverse/) now refreshes nightly using the CPU preset. Network transfer time is outside the offline benchmark.
 
 The explorer decodes both layouts and the hierarchy first. Each link needs a 12-byte geometry record. The GPU receives an eight-byte vertex and a separate visibility mask. Canvas uses precomputed dot shapes at high density and native circles for sparse views. A spatial grid limits picking and high-zoom drawing to nearby points. Labels use screen-space collision tests, following the general principle of progressive disclosure used in [DataMapPlot](https://github.com/TutteInstitute/datamapplot) and [WizMap](https://arxiv.org/abs/2306.09328).
 

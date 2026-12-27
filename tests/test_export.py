@@ -57,6 +57,13 @@ def test_mixed_cards_bad_counts_and_pagination():
         api.read_page(payload([card(1)]), 2)
 
 
+def test_invalid_metadata_does_not_log_unfiltered_addresses():
+    raw = {**card(1), "url": "https://example.org/?token=do-not-log", "metadata": 42}
+    with pytest.raises(TypeError, match="metadata") as caught:
+        api.read_page(payload([raw]), 1)
+    assert raw["url"] not in str(caught.value)
+
+
 def test_offset_boundaries_and_resume(tmp_path):
     seen = []
 

@@ -184,7 +184,7 @@ function setRoute(replace = false) {
   if (canvasOnly) p.set('canvas', '1');
   if (map.layout) p.set('view', scene.projection);
   if (topic >= 0) p.set('topic', topic);
-  if (selected >= 0) p.set('link', selected);
+  if (selected >= 0) p.set('link', scene.linkIds ? scene.linkIds[selected] : selected);
   if (selected >= 0 && sites) p.set('sites', '1');
   if (kind) p.set('type', kind);
   if (query) p.set('q', query);
@@ -246,7 +246,11 @@ function openRoute(hash, pos, keepLayout = false) {
     return val !== null && /^\d+$/.test(val) && +val < max ? +val : -1;
   };
   topic = browseTopic(read('topic', map.nodes.length));
-  selected = read('link', map.count);
+  if (scene.linkIds && p.has('link')) {
+    const key = p.get('link');
+    selected = scene.linkIds.indexOf(/^\d+$/.test(key) ? Number(key) : key);
+    if (selected < 0) notice('This link is no longer in the map.');
+  } else selected = read('link', map.count);
   sites = selected >= 0 && p.has('sites');
   savedOnly = p.has('saved');
   kind = p.get('type') || '';
@@ -1172,6 +1176,10 @@ async function start() {
   for (const e of document.querySelectorAll('[data-icon]')) e.prepend(icon(e.dataset.icon));
   scene = JSON.parse(utf8.decode(await unzip(decode($('scene').textContent))));
   $('scene').remove();
+  // Restore the original public link numbers. New addresses have string IDs.
+  if (scene.linkIds) scene.linkIds.forEach((key, i, ids) => {
+    if (typeof key === 'number') ids[i] += i;
+  });
   replaceContent($('projection'), icon('plot'), viewName());
   replaceContent($('projectionName'), icon('plot'), viewName());
   map = new LinkMap(scene, {canvasOnly,topic:goTopic,point:pick,title:titleOf,hover:tooltip,

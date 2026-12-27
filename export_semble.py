@@ -213,7 +213,7 @@ def clean_item(item: object, page: int) -> dict[str, str | int]:
 
     metadata = item.get("metadata") or {}
     if not isinstance(metadata, dict):
-        raise TypeError(f"page {page}: metadata for {url!r} is not an object")
+        raise TypeError(f"page {page}: metadata is not an object")
 
     return {
         "url": url,

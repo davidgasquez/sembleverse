@@ -1,0 +1,108 @@
+name: Nightly map
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+      timezone: Europe/Madrid
+  workflow_dispatch:
+
+permissions: {}
+
+# Serialize manual and nightly runs, including their Pages deployments.
+concurrency:
+  group: sembleverse-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'davidgasquez/sembleverse' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      SEMBLE_THREADS: '4'
+      SEMBLE_VIEWER: ${{ github.workspace }}/.local/pages/index.html
+    outputs:
+      html: ${{ steps.check.outputs.html }}
+      zip: ${{ steps.check.outputs.zip }}
+      snapshot: ${{ steps.check.outputs.snapshot }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the original public link numbers
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 2acf727296c9dc69d3579cbb29dfc18d3b281f02
+          path: .local/original
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+          enable-cache: false
+      - name: Fetch public URLs and verify a temporary backup
+        run: ./run export --strict --backup data/backup.tar.zst
+      - name: Download the two pinned CPU models
+        run: ./run models
+      - name: Build both layouts offline and prepare the filtered public files
+        run: |
+          ./run build --offline
+          ./run site --original .local/original/index.html --bundle .local/pages
+          test -s "$SEMBLE_VIEWER"
+      - name: Check the new map in Chromium, Firefox and WebKit
+        env:
+          SEMBLE_BROWSERS: chromium,firefox,webkit
+          SEMBLE_VIEWPORT_SWEEP: '1'
+        run: |
+          ./run dev python -m playwright install --with-deps chromium firefox webkit
+          ./run test -q -rs tests/test_browser.py \
+            -k 'snapshot or overviews_keep_each_topic_reachable' --junitxml=.local/check.xml
+      - name: Validate the download, coverage and browser results
+        id: check
+        run: python3 .github/scripts/check_pages.py
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: .local/pages
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the tested artifact
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify the live HTML, ZIP and snapshot against the build
+        env:
+          SITE: ${{ steps.publish.outputs.page_url }}
+          HTML_SHA: ${{ needs.build.outputs.html }}
+          ZIP_SHA: ${{ needs.build.outputs.zip }}
+          SNAPSHOT_SHA: ${{ needs.build.outputs.snapshot }}
+        shell: bash
+        run: |
+          verify_file() {
+            local path="$1" digest="$2"
+            for attempt in {1..10}; do
+              if curl --fail --silent --show-error --compressed --max-time 45 \
+                  "${SITE%/}/$path?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o response &&
+                  echo "$digest  response" | sha256sum --check --status; then
+                echo "Verified ${SITE%/}/$path"
+                return 0
+              fi
+              echo "Waiting for Pages to serve the new file ($attempt/10)"
+              sleep 10
+            done
+            echo "::error::Failed to verify ${SITE%/}/$path"
+            return 1
+          }
+          verify_file snapshot.json "$SNAPSHOT_SHA"
+          verify_file '' "$HTML_SHA"
+          verify_file sembleverse.zip "$ZIP_SHA"

@@ -26,11 +26,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Fetch the public viewer for full-size tests
+      - name: Fetch the original quality viewer for full-size regression tests
         if: github.repository == 'davidgasquez/sembleverse'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: gh-pages
+          ref: 2acf727296c9dc69d3579cbb29dfc18d3b281f02
           path: .local/published
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -45,7 +45,7 @@ jobs:
           sh -n run
       - name: Install the pinned browser
         run: ./run dev python -m playwright install --with-deps "$SEMBLE_BROWSERS"
-      - name: Test the pipeline, new viewer code and published snapshot
+      - name: Test the pipeline, new viewer code and original quality map
         run: |
           if [ "$GITHUB_REPOSITORY" = davidgasquez/sembleverse ]; then
             test -s "$SEMBLE_VIEWER"
