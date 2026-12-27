@@ -1,0 +1,338 @@
+{
+  "runs": 3,
+  "frames": 60,
+  "files": {
+    "before": {
+      "sha256": "65731f78c7a847c649997a51ef18b1590e88f75ceda6577ff53e975f6d3417dd",
+      "bytes": 21352616
+    },
+    "after": {
+      "sha256": "1f84779f887186676de2aa82b02eb3315d155946c81919f8277e8f5d5656a9eb",
+      "bytes": 20110746
+    }
+  },
+  "engines": {
+    "chromium": {
+      "version": "159.0.8154.107",
+      "desktop": {
+        "before": {
+          "renderer": "webgl",
+          "map_ms": 154.3,
+          "index_ms": 678.9,
+          "loading_max_gap_ms": 87.1,
+          "search_ms": 89.8,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 16.7,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 16.7,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 16.7,
+          "main_js_mib": 60.7
+        },
+        "after": {
+          "renderer": "webgl",
+          "map_ms": 140.6,
+          "index_ms": 398.4,
+          "loading_max_gap_ms": 24.7,
+          "search_ms": 41.4,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 16.8,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 16.7,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 16.7,
+          "main_js_mib": 47.8
+        }
+      },
+      "phone": {
+        "before": {
+          "renderer": "webgl",
+          "map_ms": 157.2,
+          "index_ms": 696.5,
+          "loading_max_gap_ms": 57.9,
+          "search_ms": 83.4,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 16.7,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 16.7,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 16.7,
+          "main_js_mib": 60.2
+        },
+        "after": {
+          "renderer": "webgl",
+          "map_ms": 130,
+          "index_ms": 404.3,
+          "loading_max_gap_ms": 31.4,
+          "search_ms": 34.3,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 16.8,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 16.7,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 16.7,
+          "main_js_mib": 47.8
+        }
+      },
+      "canvas": {
+        "before": {
+          "renderer": "canvas",
+          "map_ms": 203.7,
+          "index_ms": 834,
+          "loading_max_gap_ms": 127.9,
+          "search_ms": 129.1,
+          "overview_fps": 19.9,
+          "overview_p95_ms": 66.7,
+          "intermediate_fps": 58.1,
+          "intermediate_p95_ms": 16.8,
+          "deep_fps": 59.0,
+          "deep_p95_ms": 16.8,
+          "main_js_mib": 61.1
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 145.6,
+          "index_ms": 395.7,
+          "loading_max_gap_ms": 21.2,
+          "search_ms": 42.2,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 16.7,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 16.7,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 16.7,
+          "main_js_mib": 52.0
+        }
+      },
+      "restricted": {
+        "before": {
+          "status": "load_failed"
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 165.5,
+          "index_ms": 1300.2,
+          "loading_max_gap_ms": 28.5,
+          "search_ms": 64,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 16.7,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 16.7,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 16.8,
+          "main_js_mib": 95.1
+        }
+      },
+      "slow-phone": {
+        "before": {
+          "renderer": "canvas",
+          "map_ms": 825.3,
+          "index_ms": 3023,
+          "loading_max_gap_ms": 338.6,
+          "search_ms": 495,
+          "overview_fps": 4.3,
+          "overview_p95_ms": 266.6,
+          "intermediate_fps": 21.3,
+          "intermediate_p95_ms": 66.7,
+          "deep_fps": 25.4,
+          "deep_p95_ms": 50.1,
+          "main_js_mib": 60.7
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 510.7,
+          "index_ms": 1941.2,
+          "loading_max_gap_ms": 78.6,
+          "search_ms": 111.1,
+          "overview_fps": 59.0,
+          "overview_p95_ms": 16.8,
+          "intermediate_fps": 55.4,
+          "intermediate_p95_ms": 33.3,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 16.7,
+          "main_js_mib": 51.2
+        }
+      }
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "desktop": {
+        "before": {
+          "renderer": "canvas",
+          "map_ms": 501,
+          "index_ms": 1068,
+          "loading_max_gap_ms": 67,
+          "search_ms": 92,
+          "overview_fps": 20.8,
+          "overview_p95_ms": 50.2,
+          "intermediate_fps": 55.4,
+          "intermediate_p95_ms": 33.1,
+          "deep_fps": 47.4,
+          "deep_p95_ms": 34.1
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 200,
+          "index_ms": 446,
+          "loading_max_gap_ms": 23,
+          "search_ms": 40,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 17.1,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 17.1,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 17.1
+        }
+      },
+      "phone": {
+        "before": {
+          "renderer": "canvas",
+          "map_ms": 501,
+          "index_ms": 1014,
+          "loading_max_gap_ms": 67,
+          "search_ms": 95,
+          "overview_fps": 17.6,
+          "overview_p95_ms": 67.3,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 17.1,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 17.1
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 205,
+          "index_ms": 428,
+          "loading_max_gap_ms": 24,
+          "search_ms": 34,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 17.1,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 17.1,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 17.1
+        }
+      },
+      "canvas": {
+        "before": {
+          "renderer": "canvas",
+          "map_ms": 507,
+          "index_ms": 1043,
+          "loading_max_gap_ms": 61,
+          "search_ms": 92,
+          "overview_fps": 21.8,
+          "overview_p95_ms": 50.2,
+          "intermediate_fps": 56.3,
+          "intermediate_p95_ms": 33.1,
+          "deep_fps": 47.4,
+          "deep_p95_ms": 33.2
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 221,
+          "index_ms": 451,
+          "loading_max_gap_ms": 18,
+          "search_ms": 41,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 17.1,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 17.1,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 17.1
+        }
+      },
+      "restricted": {
+        "before": {
+          "status": "load_failed"
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 206,
+          "index_ms": 1324,
+          "loading_max_gap_ms": 34,
+          "search_ms": 68,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 17.1,
+          "intermediate_fps": 60.0,
+          "intermediate_p95_ms": 17.1,
+          "deep_fps": 60.0,
+          "deep_p95_ms": 17.1
+        }
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "desktop": {
+        "before": {
+          "status": "load_failed"
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 187,
+          "index_ms": 755,
+          "loading_max_gap_ms": 250,
+          "search_ms": 55,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 17,
+          "intermediate_fps": 60.2,
+          "intermediate_p95_ms": 17,
+          "deep_fps": 60.3,
+          "deep_p95_ms": 18
+        }
+      },
+      "phone": {
+        "before": {
+          "status": "load_failed"
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 169,
+          "index_ms": 731,
+          "loading_max_gap_ms": 249,
+          "search_ms": 44,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 17,
+          "intermediate_fps": 55.4,
+          "intermediate_p95_ms": 22,
+          "deep_fps": 54.6,
+          "deep_p95_ms": 22
+        }
+      },
+      "canvas": {
+        "before": {
+          "status": "load_failed"
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 215,
+          "index_ms": 686,
+          "loading_max_gap_ms": 264,
+          "search_ms": 54,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 17,
+          "intermediate_fps": 60.1,
+          "intermediate_p95_ms": 18,
+          "deep_fps": 60.2,
+          "deep_p95_ms": 17
+        }
+      },
+      "restricted": {
+        "before": {
+          "status": "load_failed"
+        },
+        "after": {
+          "renderer": "canvas",
+          "map_ms": 236,
+          "index_ms": 1327,
+          "loading_max_gap_ms": 268,
+          "search_ms": 81,
+          "overview_fps": 60.0,
+          "overview_p95_ms": 17,
+          "intermediate_fps": 60.2,
+          "intermediate_p95_ms": 17,
+          "deep_fps": 60.1,
+          "deep_p95_ms": 19
+        }
+      }
+    }
+  }
+}

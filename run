@@ -1,0 +1,44 @@
+#!/bin/sh
+# Put all writable state under the checkout, including uv's managed interpreter.
+set -eu
+cd "$(dirname "$0")"
+base="$PWD/.local"
+mkdir -p "$base/tmp" "$base/home" "$base/tools"
+export HOME="$base/home" TMPDIR="$base/tmp" XDG_CACHE_HOME="$base/cache"
+export XDG_DATA_HOME="$base/share" XDG_CONFIG_HOME="$base/config" XDG_STATE_HOME="$base/state"
+export UV_CACHE_DIR="$base/cache/uv" UV_PYTHON_INSTALL_DIR="$base/python"
+export UV_PYTHON_BIN_DIR="$base/tools" UV_PROJECT_ENVIRONMENT="$PWD/.venv"
+export HF_HOME="$base/hf" NUMBA_CACHE_DIR="$base/numba" PLAYWRIGHT_BROWSERS_PATH="$base/browsers"
+export PATH="$base/tools:$base/llama:$PATH"
+export UV_PYTHON="${UV_PYTHON:-3.12}" UV_SYSTEM_CERTS=1
+if [ -n "${NIX_LD_LIBRARY_PATH:-}" ]; then
+    export LD_LIBRARY_PATH="$base/lib:$NIX_LD_LIBRARY_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+export OMP_NUM_THREADS="${SEMBLE_THREADS:-8}" OPENBLAS_NUM_THREADS="${SEMBLE_THREADS:-6}"
+export NUMBA_NUM_THREADS="${SEMBLE_THREADS:-8}" RAYON_NUM_THREADS="${SEMBLE_THREADS:-10}"
+if ! command -v uv >/dev/null; then
+    echo "Install uv or place its executable in .local/tools/uv." >&2
+    exit 1
+fi
+cmd=${1:-build}
+if [ "$#" -gt 0 ]; then shift; fi
+for arg in "$@"; do
+    if [ "$arg" = "--offline" ]; then export UV_OFFLINE=1; fi
+done
+case "$cmd" in
+    runtime) exec uv run --locked python -m sembleverse.install_runtime "$@" ;;
+    export) exec uv run --locked --only-group snapshot python export_semble.py "$@" ;;
+    backup) exec uv run --locked --only-group snapshot python -m sembleverse.backup "$@" ;;
+    records) exec uv run --locked --only-group snapshot python -m sembleverse.alluvium "$@" ;;
+    index-records) exec uv run --locked --only-group snapshot python -m sembleverse.record_index "$@" ;;
+    build|search|models)
+        case " $* " in
+            *" granite "*|*"--model=granite "*) set -- --extra granite python embed_semble.py "$cmd" "$@" ;;
+            *) set -- python embed_semble.py "$cmd" "$@" ;;
+        esac
+        exec uv run --locked "$@" ;;
+    bench) exec uv run --locked --extra bench --extra granite python -m benchmarks.measure "$@" ;;
+    test) exec uv run --locked --extra dev --extra granite python -m pytest "$@" ;;
+    dev) exec uv run --locked --all-extras "$@" ;;
+    *) echo "Usage: ./run [export|backup|records|index-records|build|search|models|runtime|bench|test|dev] [options]" >&2; exit 2 ;;
+esac

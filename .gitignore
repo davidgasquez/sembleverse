@@ -2,3 +2,7 @@ __pycache__/
 .ruff_cache/
 data/
 explore.html
+
+.local/
+.venv/
+.pytest_cache/

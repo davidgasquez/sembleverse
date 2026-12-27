@@ -1,0 +1,16 @@
+{
+  "Open social web": "AT Protocol, Bluesky apps and feeds, Fediverse and Mastodon, Twitter and X, social media, independent web, messaging, online communities, decentralized social networks",
+  "AI & machine learning": "AI agents, AI safety and policy, artificial intelligence, LLMs, chatbots, model research, neural networks, generative AI, machine learning",
+  "Software & data": "Programming languages, web development, web applications and frameworks, developer tools, open source, repositories, APIs and databases, data science, data governance, software engineering",
+  "Devices & infrastructure": "Operating systems, devices and hardware, phones, cars and robotics, Linux, networking, cloud computing, servers, distributed systems",
+  "Design & interfaces": "Visual design, user experience, accessibility, web browsers, user interfaces, digital graphics, typography, computer history, search engines",
+  "Books & publishing": "Reading and books, writing and blogging, digital gardens, knowledge management, education, publishing, libraries, note-taking, social bookmarking and Semble, RSS and newsletters",
+  "Arts & entertainment": "Art and photography, music and podcasts, sports, chess and board games, video games, cinema and TV, comics, streaming, making, fashion",
+  "Politics & society": "Politics and current affairs, military conflict and warfare, government, elections, journalism, local communities and housing, law, social justice, civil rights",
+  "Business & economics": "Startups, business leadership, economics, finance, cryptocurrency, Silicon Valley, employment, corporate culture, technology industry, productivity",
+  "Science & nature": "Scientific research, space, computing theory, ecology and wildlife, animal species, physical sciences, climate change, environment, biology, mathematics",
+  "Health & daily life": "Medicine and health, food, relationships, family, psychology, wellbeing, travel, gardening, exercise",
+  "Culture & ideas": "Philosophy, religion, sermons and worship, languages, cultural criticism, ethics, social theory, history, spirituality",
+  "Privacy & security": "Privacy, cybersecurity, software vulnerabilities, misinformation, platform harms, fraud, monitoring and surveillance, identity verification, cryptography",
+  "Archives & reference": "Web archives, Wikipedia and wikis, directories, file repositories, reference material, maps, datasets, PDFs, documents with sparse metadata"
+}

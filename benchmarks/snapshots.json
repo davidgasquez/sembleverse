@@ -1,0 +1,70 @@
+{
+  "sha256": {
+    "semble-links.jsonl": "b0a61157b27ff4e7ce1174d47db6ec9638618183eee289b3509ef7e90abaa85b",
+    "semble-urls.txt": "2d02d29a4ed1947f28ed984a35c9344d524b8f672268467e58bd12a5075a75a9"
+  },
+  "records": 96397,
+  "pages": 964,
+  "samples_s": [
+    {
+      "current": 0.84591,
+      "current_write": 0.16096,
+      "upstream": 1.62539,
+      "upstream_write": 1.09254,
+      "cache_replay": 0.3954,
+      "create": 0.58638,
+      "verify": 0.31427,
+      "restore": 0.32401
+    },
+    {
+      "upstream": 1.49357,
+      "upstream_write": 1.00824,
+      "current": 0.78842,
+      "current_write": 0.17438,
+      "cache_replay": 0.43442,
+      "create": 0.66243,
+      "verify": 0.3422,
+      "restore": 0.35739
+    },
+    {
+      "current": 0.7915,
+      "current_write": 0.16067,
+      "upstream": 1.54031,
+      "upstream_write": 1.00535,
+      "cache_replay": 0.39056,
+      "create": 0.58304,
+      "verify": 0.30967,
+      "restore": 0.32557
+    },
+    {
+      "upstream": 1.56679,
+      "upstream_write": 1.07787,
+      "current": 0.79363,
+      "current_write": 0.16281,
+      "cache_replay": 0.39546,
+      "create": 0.58581,
+      "verify": 0.31102,
+      "restore": 0.32737
+    },
+    {
+      "current": 0.82986,
+      "current_write": 0.16565,
+      "upstream": 1.64347,
+      "upstream_write": 1.10268,
+      "cache_replay": 0.39238,
+      "create": 0.59015,
+      "verify": 0.31097,
+      "restore": 0.3262
+    }
+  ],
+  "median_s": {
+    "current": 0.79363,
+    "current_write": 0.16281,
+    "upstream": 1.56679,
+    "upstream_write": 1.07787,
+    "cache_replay": 0.3954,
+    "create": 0.58638,
+    "verify": 0.31102,
+    "restore": 0.3262
+  }
+}
