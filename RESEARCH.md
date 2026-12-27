@@ -241,6 +241,8 @@ Each warm time is the median of five more invocations that verified the cached f
 
 ## Offline viewer
 
+The measurements below use [the offline build](https://github.com/davidgasquez/sembleverse/commit/37748cd44382506f524ce445a8ef8d66e40e7ce6) and local files. The [GitHub Pages copy](https://davidgasquez.github.io/sembleverse/) separately filters addresses for publication. It retains all 96,397 positions and recommendations. Its 19.96 MB HTML file has 96,240 web addresses, with unavailable actions hidden on the remaining cards. Network transfer time is outside the offline benchmark.
+
 The explorer decodes both layouts and the hierarchy first. Each link needs a 12-byte geometry record. The GPU receives an eight-byte vertex and a separate visibility mask. Canvas uses precomputed dot shapes at high density and native circles for sparse views. A spatial grid limits picking and high-zoom drawing to nearby points. Labels use screen-space collision tests, following the general principle of progressive disclosure used in [DataMapPlot](https://github.com/TutteInstitute/datamapplot) and [WizMap](https://arxiv.org/abs/2306.09328).
 
 The remaining text arrives in 95 independently compressed blocks of up to 1,024 records. The browser can hand each block to one of up to six workers as it parses the HTML. The main thread keeps UTF-8 bytes and offsets, then decodes individual cards on demand. A JavaScript gzip decoder, an incremental search index on the main thread and a Canvas renderer let restricted browsers use the same file. See [the viewer implementation notes](web/README.md).

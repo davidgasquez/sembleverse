@@ -31,6 +31,7 @@ case "$cmd" in
     backup) exec uv run --locked --only-group snapshot python -m sembleverse.backup "$@" ;;
     records) exec uv run --locked --only-group snapshot python -m sembleverse.alluvium "$@" ;;
     index-records) exec uv run --locked --only-group snapshot python -m sembleverse.record_index "$@" ;;
+    site) exec uv run --locked python -m sembleverse.site "$@" ;;
     build|search|models)
         case " $* " in
             *" granite "*|*"--model=granite "*) set -- --extra granite python embed_semble.py "$cmd" "$@" ;;
@@ -40,5 +41,5 @@ case "$cmd" in
     bench) exec uv run --locked --extra bench --extra granite python -m benchmarks.measure "$@" ;;
     test) exec uv run --locked --extra dev --extra granite python -m pytest "$@" ;;
     dev) exec uv run --locked --all-extras "$@" ;;
-    *) echo "Usage: ./run [export|backup|records|index-records|build|search|models|runtime|bench|test|dev] [options]" >&2; exit 2 ;;
+    *) echo "Usage: ./run [export|backup|records|index-records|build|site|search|models|runtime|bench|test|dev] [options]" >&2; exit 2 ;;
 esac

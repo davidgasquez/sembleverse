@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
-from sembleverse import publish, records, topics
+from sembleverse import publish, records, site, storage, topics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -145,6 +145,31 @@ def visit(page, file):
     page.goto(file.resolve().as_uri())
     page.wait_for_selector("body[data-ready]", state="attached")
     expect(page.locator("#loading")).to_be_hidden()
+
+
+def test_public_viewer_omits_actions_for_withheld_addresses(viewer, demo, tmp_path):
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    files = []
+    for name in (publish.SCENE, publish.ROWS):
+        shutil.copyfile(demo.parent / name, cache / name)
+        files.append(storage.checksum(cache / name))
+    storage.write_json(
+        tmp_path / "manifest.json", {"count": 120, "files": ["", "", *files]}
+    )
+    page = tmp_path / "site" / "index.html"
+    site.prepare(tmp_path, page)
+    visit(viewer, page)
+    viewer.locator("#query").fill("Address withheld")
+    row = viewer.locator(".result-row").filter(has_text="Address withheld").first
+    expect(row).to_be_visible()
+    expect(row.locator(".quick-save")).to_have_count(0)
+    row.locator(".link-row").click()
+    expect(viewer.locator(".detail h2")).to_have_text("Address withheld")
+    expect(viewer.locator(".detail .open-link, .detail .save")).to_have_count(0)
+    expect(viewer.locator(".link-row")).to_have_count(8)
+    viewer.locator(".link-row").first.click()
+    expect(viewer.locator(".detail a.open-link")).to_be_visible()
 
 
 @pytest.mark.parametrize("viewer", ["desktop", "mobile"], indirect=True)
@@ -430,7 +455,12 @@ def test_real_snapshot(viewer, snapshot):
 @pytest.mark.parametrize("viewer", ["mobile"], indirect=True)
 def test_mobile_snapshot_preserves_selection_and_save(viewer, snapshot):
     p = viewer
-    p.goto(snapshot.resolve().as_uri() + "#link=0")
+    # Public snapshots can withhold the first address. Test a genuine
+    # bookmarkable card here and the intentionally unavailable state separately.
+    visit(p, snapshot)
+    index = p.evaluate("() => map.all.find(i => safeURL(rows.get(i)[1]))")
+    assert index is not None, "No web addresses available in the test snapshot"
+    p.goto(snapshot.resolve().as_uri() + f"#link={index}")
     expect(p.locator(".detail h2")).to_be_visible()
     title = p.locator(".detail h2").inner_text()
     p.locator(".save").tap()
@@ -440,8 +470,11 @@ def test_mobile_snapshot_preserves_selection_and_save(viewer, snapshot):
         map.dpr <= 2.5 && (map.renderer.kind === 'webgl' || map.dotDpr <= 1.65)""")
     p.set_viewport_size({"width": 844, "height": 390})
     p.wait_for_function("() => !map.rotated && !map.frame")
-    assert p.evaluate("""() => selected === 0 && Math.abs(map.sx(0)-map.w/2)<.01 &&
-        Math.abs(map.sy(0)-map.h/2)<.01""")
+    assert p.evaluate(
+        """i => selected === i && Math.abs(map.sx(i)-map.w/2)<.01 &&
+        Math.abs(map.sy(i)-map.h/2)<.01""",
+        index,
+    )
     p.locator("#projection").tap()
     p.set_viewport_size({"width": 390, "height": 844})
     p.wait_for_function("() => map.layout === 1 && map.w === 390 && !map.frame")

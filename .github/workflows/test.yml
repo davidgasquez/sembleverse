@@ -1,0 +1,57 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      SEMBLE_BROWSERS: ${{ matrix.browser }}
+      SEMBLE_THREADS: 2
+      SEMBLE_VIEWER: ${{ github.workspace }}/.local/published/index.html
+      SEMBLE_VIEWPORT_SWEEP: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the public viewer for full-size tests
+        if: github.repository == 'davidgasquez/sembleverse'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: .local/published
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+          enable-cache: false
+      - name: Check Python and shell sources
+        if: matrix.browser == 'chromium'
+        run: |
+          ./run dev ruff check
+          ./run dev ruff format --check
+          sh -n run
+      - name: Install the pinned browser
+        run: ./run dev python -m playwright install --with-deps "$SEMBLE_BROWSERS"
+      - name: Test the pipeline, new viewer code and published snapshot
+        run: |
+          if [ "$GITHUB_REPOSITORY" = davidgasquez/sembleverse ]; then
+            test -s "$SEMBLE_VIEWER"
+          fi
+          if [ "$SEMBLE_BROWSERS" = chromium ]; then
+            ./run test -q -rs
+          else
+            ./run test -q -rs tests/test_browser.py
+          fi

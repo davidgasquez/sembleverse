@@ -97,7 +97,8 @@ const content = $('content');
 const input = $('query');
 const titleOf = i => rows ? (rows.get(i)[8] || rows.get(i)[0]) : '';
 const sourceOf = i => {
-  const [title, , host] = rows.get(i);
+  const [title, url, host] = rows.get(i);
+  if (!url && !host) return 'Unavailable in the public map';
   if (!host) return 'Unrecognized address';
   return rows.get(i)[8] ? host + ' · ' + title : host;
 };
@@ -510,7 +511,8 @@ function linkRow(i, related = false) {
   item.onpointerleave = () => map.setHover(-1);
   line.onfocus = () => map.setHover(i);
   line.onblur = () => map.setHover(-1);
-  item.append(line, saveControl(i,true));
+  item.append(line);
+  if (rows.get(i)[1]) item.append(saveControl(i,true));
   return item;
 }
 
@@ -594,7 +596,7 @@ function detail(i, related, varied) {
   content.append(returnButton(from));
   const section = el('article', 'detail');
   const domain = el('div','domain');
-  domain.append(icon('globe'), el('span', '', showPath ? sourceOf(i) : host || 'Unrecognized address'));
+  domain.append(icon('globe'), el('span', '', showPath || !host ? sourceOf(i) : host));
   section.append(topicPath(n), el('h2','', showPath ? preview : title), domain);
   const actions = el('div', 'link-actions');
   const target = safeURL(url);
@@ -605,8 +607,10 @@ function detail(i, related, varied) {
     open.target = '_blank';
     open.append(icon('external'));
   } else open.title = url;
-  actions.append(open, saveControl(i,false));
-  section.append(actions);
+  if (url) {
+    actions.append(open, saveControl(i,false));
+    section.append(actions);
+  }
   if (desc && fold(desc) !== fold(title)) section.append(el('p', 'description', desc));
   const details = [type && titleCase(type), fmt(saves) + (saves === 1 ? ' save' : ' saves'),
     fmt(connections) + (connections === 1 ? ' connection' : ' connections')].filter(Boolean);

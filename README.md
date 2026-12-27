@@ -1,10 +1,12 @@
 # Sembleverse
 
+[**Open the live map**](https://davidgasquez.github.io/sembleverse/) · [Download the offline ZIP](https://github.com/davidgasquez/sembleverse/archive/refs/heads/gh-pages.zip) · [Try DuckDB](https://davidgasquez.github.io/sembleverse/#link=30196)
+
 Explore public [Semble](https://semble.so) links as an offline, zoomable map. Each dot is a link. Click a subject to open its subtopics, zoom to reveal individual titles, then follow a link's eight closest neighbors.
 
-[![Sembleverse showing a nested atlas of the public Semble link index](docs/atlas.png)](docs/atlas.png)
+[![Sembleverse showing a nested atlas of the public Semble link index](docs/atlas.png)](https://davidgasquez.github.io/sembleverse/)
 
-**Already built?** Open `explore.html` in a browser with JavaScript enabled. The file includes both layouts, the topic tree, searchable text and all recommendations. It needs no server, account, model or internet connection. Visiting a destination opens its website.
+**To browse offline**, extract the ZIP and open `index.html` in a browser with JavaScript enabled. A local build produces `explore.html`. Each file includes both layouts, the topic tree, searchable text and all recommendations. It needs no server, account, model or internet connection. Visiting a destination opens its website.
 
 The map is interactive while search starts up. On a phone, drag or pinch anywhere on the map, including a label. Tap **List** to browse the numbered topics and **Map** to return. On small screens the map can show just the numbers. If your file manager only shows a preview, open the file in a full browser.
 
@@ -63,6 +65,14 @@ To refresh and back up the API index in one step, run `./run export --strict --b
 ```
 
 The [backup guide](BACKUPS.md) includes export times, coverage checks, single-lexicon downloads and examples of extracting a named Semble collection.
+
+### GitHub Pages
+
+The [published snapshot](https://github.com/davidgasquez/sembleverse/tree/gh-pages) contains 96,397 records. The public copy removes common access parameters, signed queries and tracking tags. It omits 157 addresses, including local hosts, malformed URLs and opaque email redirects. Their positions and recommendations remain available. Stripping a signed query can make some external destinations unavailable.
+
+To prepare a new public copy from a completed build, run `./run site`. It verifies the cached scene and records and writes `data/site/index.html` locally. Review the result before publishing. The filter is intended for data already made public and cannot make private bookmarks safe to share.
+
+GitHub Pages serves the root of `gh-pages`. To refresh it, replace only `index.html` on that branch, keeping `.nojekyll` and the license. The [GitHub checks](.github/workflows/test.yml) test the current code using fixtures and exercise the published file in Chromium, Firefox and WebKit. They use no model weights or export credentials.
 
 ### Higher quality
 
